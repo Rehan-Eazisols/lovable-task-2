@@ -1,73 +1,147 @@
-# Welcome to your Lovable project
+# Lead Capture Application
 
-## Project info
+## Issue
 
-**URL**: https://lovable.dev/projects/94b52f1d-10a5-4e88-9a9c-5c12cf45d83a
+**Problem**: The lead capture form was only sending confirmation emails but not storing the lead data in the Supabase database.
 
-## How can I edit this code?
+**Solution**: 
+- Created a new Supabase function `storeLead` in `src/integrations/supabase/store-lead.ts` to handle lead data insertion
+- Integrated the function into `LeadCaptureForm.tsx` to store form data before sending confirmation emails
+- Added proper error handling for database operations
+- Ensured type safety with TypeScript interfaces
 
-There are several ways of editing your application.
+**Files Modified**:
+- `src/integrations/supabase/store-lead.ts` (new file)
+- `src/components/LeadCaptureForm.tsx` (updated)
 
-**Use Lovable**
+---
 
-Simply visit the [Lovable Project](https://lovable.dev/projects/94b52f1d-10a5-4e88-9a9c-5c12cf45d83a) and start prompting.
+A modern lead capture application built with React, TypeScript, and Supabase for storing and managing lead data.
 
-Changes made via Lovable will be committed automatically to this repo.
+## Features
 
-**Use your preferred IDE**
+- **Lead Capture Form**: Collect name, email, and industry information
+- **Real-time Validation**: Client-side form validation with error handling
+- **Supabase Integration**: Store leads in PostgreSQL database
+- **Email Confirmation**: Send confirmation emails via Supabase Edge Functions
+- **Modern UI**: Built with Tailwind CSS and shadcn/ui components
+- **TypeScript**: Full type safety throughout the application
 
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
+## Tech Stack
 
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
+- **Frontend**: React 18, TypeScript, Vite
+- **Styling**: Tailwind CSS, shadcn/ui
+- **Database**: Supabase (PostgreSQL)
+- **Email**: Supabase Edge Functions
+- **State Management**: Zustand
 
-Follow these steps:
+## Database Schema
 
-```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+The application uses a `leads` table with the following structure:
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
-
-# Step 3: Install the necessary dependencies.
-npm i
-
-# Step 4: Start the development server with auto-reloading and an instant preview.
-npm run dev
+```sql
+CREATE TABLE leads (
+  id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
+  name TEXT NOT NULL,
+  email TEXT NOT NULL,
+  industry TEXT,
+  session_id TEXT,
+  submitted_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+);
 ```
 
-**Edit a file directly in GitHub**
+## Setup
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+1. **Clone the repository**
+   ```bash
+   git clone <repository-url>
+   cd expert-test
+   ```
 
-**Use GitHub Codespaces**
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
 
-## What technologies are used for this project?
 
-This project is built with:
+. **Start development server**
+   ```bash
+   npm run dev
+   ```
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+## Project Structure
 
-## How can I deploy this project?
+```
+src/
+├── components/
+│   ├── LeadCaptureForm.tsx    # Main lead capture form
+│   ├── LeadCapturePage.tsx    # Page wrapper
+│   └── ui/                    # shadcn/ui components
+├── integrations/
+│   └── supabase/
+│       ├── client.ts          # Supabase client configuration
+│       ├── store-lead.ts      # Lead storage function
+│       └── types.ts           # Database types
+├── lib/
+│   ├── lead-store.ts          # Zustand store for leads
+│   ├── validation.ts          # Form validation utilities
+│   └── utils.ts               # Utility functions
+└── pages/
+    └── Index.tsx              # Main application page
+```
 
-Simply open [Lovable](https://lovable.dev/projects/94b52f1d-10a5-4e88-9a9c-5c12cf45d83a) and click on Share -> Publish.
+## Key Components
 
-## Can I connect a custom domain to my Lovable project?
+### LeadCaptureForm
+- Handles form submission and validation
+- Integrates with Supabase for data storage
+- Sends confirmation emails via Edge Functions
+- Provides user feedback and error handling
 
-Yes, you can!
+### storeLead Function
+```typescript
+export async function storeLead(lead: LeadInsert) {
+  const { data, error } = await supabase
+    .from('leads')
+    .insert([{
+      name: lead.name,
+      email: lead.email,
+      industry: lead.industry,
+      session_id: lead.session_id ?? null,
+      submitted_at: new Date().toISOString(),
+    }])
+    .select();
+  return { data, error };
+}
+```
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## API Endpoints
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+### Supabase Edge Functions
+- `send-confirmation`: Sends confirmation emails to leads
+
+## Development
+
+- **Type Safety**: Full TypeScript support with generated database types
+- **Error Handling**: Comprehensive error handling for database and API calls
+- **Validation**: Client-side validation with custom validation rules
+- **Responsive Design**: Mobile-first approach with Tailwind CSS
+
+## Deployment
+
+The application can be deployed to any static hosting service (Vercel, Netlify, etc.) with proper environment variable configuration for Supabase credentials.
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests if applicable
+5. Submit a pull request
+
+## License
+
+MIT License

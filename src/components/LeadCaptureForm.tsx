@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { validateLeadForm, ValidationError } from '@/lib/validation';
 import { supabase } from '@/integrations/supabase/client';
+import { storeLead } from '@/integrations/supabase/store-lead';
 
 export const LeadCaptureForm = () => {
   const [formData, setFormData] = useState({ name: '', email: '', industry: '' });
@@ -27,24 +28,20 @@ export const LeadCaptureForm = () => {
 
     if (errors.length === 0) {
       // Save to database
-try {
-  const { error: emailError } = await supabase.functions.invoke('send-confirmation', {
-    body: {
-      name: formData.name,
-      email: formData.email,
-      industry: formData.industry,
-    },
-  });
-
-  if (emailError) {
-    console.error('Error sending confirmation email:', emailError);
-  } else {
-    console.log('Confirmation email sent successfully');
-  }
-} catch (emailError) {
-  console.error('Error calling email function:', emailError);
-}
-
+      try {
+        const { error: dbError } = await storeLead({
+          name: formData.name,
+          email: formData.email,
+          industry: formData.industry,
+        });
+        if (dbError) {
+          console.error('Error storing lead:', dbError);
+          return;
+        }
+      } catch (dbError) {
+        console.error('Error storing lead:', dbError);
+        return;
+      }
       // Send confirmation email
       try {
         const { error: emailError } = await supabase.functions.invoke('send-confirmation', {
